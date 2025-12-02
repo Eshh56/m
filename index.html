@@ -1,83 +1,343 @@
-<!DOCTYPE html>
+<!-- Save as index.html and open in browser -->
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Simple Login Task</title>
-<style>
-  body {font-family: Arial, sans-serif; margin:0; padding:0; background:#f5f5f5; display:flex; justify-content:center; align-items:center; height:100vh;}
-  .container {width: 100%; max-width: 380px; background:#fff; padding:20px; border-radius:12px; box-shadow:0 0 12px rgba(0,0,0,0.1);}
-  h2 {text-align:center; margin-bottom:20px;}
-  input {width:100%; padding:10px; margin:8px 0; border-radius:6px; border:1px solid #ccc;}
-  button {width:100%; padding:12px; background:#4a69ff; color:#fff; border:none; border-radius:6px; margin-top:10px; cursor:pointer;}
-  .link {text-align:center; margin-top:10px; cursor:pointer; color:#4a69ff;}
-  .social-btn {background:#eee; color:#000; margin-top:10px;}
-  .hidden {display:none;}
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Native-like Login (Phone / Email / OTP / Social)</title>
+  <style>
+    /* Mobile-first, responsive, native-like styling */
+    :root{
+      --bg:#f3f4f6; --card:#fff; --muted:#6b7280; --primary:#0b84ff;
+      --success:#16a34a; --glass: rgba(255,255,255,0.6);
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;background:linear-gradient(180deg,var(--bg),#eef2ff);display:flex;
+      align-items:center;justify-content:center;padding:18px;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    .wrap{width:100%;max-width:920px;display:flex;gap:24px;align-items:center;justify-content:center;}
+    .side {
+      display:none;
+      width:320px;background:var(--glass);backdrop-filter:blur(6px);padding:20px;border-radius:16px;
+      box-shadow:0 6px 20px rgba(12,24,48,0.08);flex-direction:column;align-items:center;
+    }
+    .brand{
+      width:120px;height:120px;border-radius:16px;background:linear-gradient(135deg,#fff,#f8fafc);
+      box-shadow:0 6px 18px rgba(12,24,48,0.06);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px;
+    }
+    .card{
+      width:100%;max-width:420px;background:var(--card);padding:22px;border-radius:16px;
+      box-shadow:0 12px 40px rgba(14,30,60,0.06);
+    }
+    h1{margin:0 0 6px 0;font-size:20px}
+    p.lead{margin:0 0 14px 0;color:var(--muted);font-size:13px}
+
+    .steps{display:flex;gap:8px;margin:12px 0 18px}
+    .step{flex:1;padding:8px 10px;border-radius:10px;background:#f8fafc;text-align:center;font-size:13px;color:var(--muted)}
+    .controls{display:flex;flex-direction:column;gap:10px}
+
+    .btn{
+      display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px;border-radius:12px;
+      font-weight:600;border:0;cursor:pointer;
+    }
+    .btn-primary{background:var(--primary);color:#fff;box-shadow:0 6px 18px rgba(11,132,255,0.18);}
+    .btn-outline{background:transparent;border:1px solid #e6e9ee;color:#111;}
+    .btn-google{background:#fff;border:1px solid #e6e9ee;}
+    .btn-facebook{background:#fff;border:1px solid #e6e9ee;}
+
+    .sep{display:flex;align-items:center;gap:10px;margin:8px 0 6px}
+    .sep hr{flex:1;border:0;height:1px;background:#e8eef8}
+    .small{font-size:13px;color:var(--muted)}
+
+    label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+    input, select{
+      width:100%;padding:10px 12px;border-radius:10px;border:1px solid #e6e9ee;font-size:14px;
+      background:#fbfdff;outline:none;
+    }
+    .row{display:flex;gap:8px}
+    .row .half{flex:1}
+
+    .muted{color:var(--muted);font-size:13px}
+
+    .actions{display:flex;gap:10px;align-items:center;margin-top:8px}
+    .ghost{background:transparent;border:0;color:var(--muted);font-weight:600;cursor:pointer}
+
+    .success{display:flex;flex-direction:column;gap:8px;align-items:start;color:var(--success)}
+    .center{display:flex;align-items:center;justify-content:center}
+
+    /* OTP input style */
+    .otp{display:flex;gap:8px}
+    .otp input{width:56px;text-align:center;font-size:20px;padding:12px;border-radius:10px}
+
+    footer.note{margin-top:12px;font-size:12px;color:var(--muted)}
+
+    /* Responsive: show side on wider screens */
+    @media(min-width:900px){
+      .side{display:flex}
+    }
+  </style>
 </head>
 <body>
+  <div class="wrap" role="main">
+    <div class="side" aria-hidden="true">
+      <div class="brand">MyApp</div>
+      <p class="muted" style="text-align:center;margin-top:12px">Native-looking Fast, secure and simple.</p>
+      <div style="margin-top:18px;width:100%">
+        <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='280' height='160'><rect rx='12' width='100%' height='100%' fill='%23eef2ff'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='%2395a3c6' font-size='16'>Illustration</text></svg>" alt="" style="width:100%;border-radius:12px;margin-top:12px"/>
+      </div>
+    </div>
 
-<div class="container">
+    <div class="card" id="card" aria-live="polite">
+      <!-- Intro (3 steps) -->
+      <div id="page-intro" class="page">
+        <h1>Welcome</h1>
+        <p class="lead">Quick sign-in for both mobile & desktop. Follow 3 simple steps.</p>
 
-  <!-- INTRO PAGE (3 steps simplified) -->
-  <div id="introPage">
-    <h2>Welcome</h2>
-    <p>Step 1: Intro info</p>
-    <p>Step 2: More details</p>
-    <p>Step 3: Get started</p>
-    <button onclick="showLogin()">Continue</button>
+        <div class="steps" aria-hidden="true">
+          <div class="step"><strong>1</strong><div style="font-size:12px;color:var(--muted)">Choose login</div></div>
+          <div class="step"><strong>2</strong><div style="font-size:12px;color:var(--muted)">Verify with OTP</div></div>
+          <div class="step"><strong>3</strong><div style="font-size:12px;color:var(--muted)">Confirm</div></div>
+        </div>
+
+        <div class="controls">
+          <button class="btn btn-primary" id="startBtn">Start</button>
+          <div class="small">Or skip intro and go to <button class="ghost" id="gotoChoiceFromIntro">Login</button></div>
+        </div>
+        <footer class="note">This is a demo. Replace mock handlers with real backend / OAuth SDKs.</footer>
+      </div>
+
+      <!-- Choice page -->
+      <div id="page-choice" class="page" style="display:none">
+        <h1>Sign in</h1>
+        <p class="lead">Choose an option to continue</p>
+
+        <div class="controls">
+          <button class="btn btn-primary" id="phoneBtn">Sign in with Phone</button>
+          <button class="btn btn-outline" id="emailBtn">Sign in with Email</button>
+
+          <div class="sep"><hr/><div class="small">or</div><hr/></div>
+
+          <button class="btn btn-google" id="googleBtn">Continue with Google</button>
+          <button class="btn btn-facebook" id="facebookBtn">Continue with Facebook</button>
+
+          <div class="muted">Need help? Contact support@example.com</div>
+        </div>
+      </div>
+
+      <!-- Phone login -->
+      <div id="page-phone" class="page" style="display:none">
+        <h1>Phone Login</h1>
+        <p class="lead">Enter your phone number. We'll send an OTP.</p>
+
+        <div>
+          <label for="phoneCountry">Country</label>
+          <select id="phoneCountry" aria-label="Country code">
+            <option value="+91">India (+91)</option>
+            <option value="+1">USA (+1)</option>
+            <option value="+44">UK (+44)</option>
+          </select>
+        </div>
+
+        <div style="margin-top:10px">
+          <label for="phoneInput">Phone number</label>
+          <input id="phoneInput" type="tel" inputmode="numeric" placeholder="9876543210" autocomplete="tel" />
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="sendOtpPhone">Send OTP</button>
+          <button class="btn btn-outline" id="backFromPhone">Back</button>
+        </div>
+      </div>
+
+      <!-- Email login -->
+      <div id="page-email" class="page" style="display:none">
+        <h1>Email Login</h1>
+        <p class="lead">Enter your email. We'll send a verification code.</p>
+
+        <div>
+          <label for="emailInput">Email</label>
+          <input id="emailInput" type="email" placeholder="you@example.com" autocomplete="email" />
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="sendOtpEmail">Send OTP</button>
+          <button class="btn btn-outline" id="backFromEmail">Back</button>
+        </div>
+      </div>
+
+      <!-- OTP page -->
+      <div id="page-otp" class="page" style="display:none">
+        <h1>Enter OTP</h1>
+        <p class="lead">We sent a 6-digit code. Enter it below.</p>
+
+        <div class="otp" role="group" aria-label="OTP input">
+          <input id="otp1" maxlength="1" inputmode="numeric" />
+          <input id="otp2" maxlength="1" inputmode="numeric" />
+          <input id="otp3" maxlength="1" inputmode="numeric" />
+          <input id="otp4" maxlength="1" inputmode="numeric" />
+          <input id="otp5" maxlength="1" inputmode="numeric" />
+          <input id="otp6" maxlength="1" inputmode="numeric" />
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="verifyOtp">Verify OTP</button>
+          <button class="btn btn-outline" id="resendOtp">Resend</button>
+        </div>
+
+        <div class="muted">Didn't receive? Check spam or try another method.</div>
+      </div>
+
+      <!-- Confirmation -->
+      <div id="page-confirm" class="page" style="display:none">
+        <div class="center" style="margin-bottom:14px"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12l4 4L20 4" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h1>Login Successful</h1>
+        <p class="lead">You're now signed in. Welcome!</p>
+
+        <div class="success">
+          <strong id="confirm-method">Signed in with</strong>
+          <div class="muted" id="confirm-detail"></div>
+        </div>
+
+        <div style="margin-top:12px" class="actions">
+          <button class="btn btn-outline" id="restart">Restart Demo</button>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <!-- LOGIN OPTIONS PAGE -->
-  <div id="loginPage" class="hidden">
-    <h2>Login</h2>
-    <button class="social-btn" onclick="showPhone()">Phone Number Login</button>
-    <button class="social-btn" onclick="showEmail()">Email Login</button>
-    <button class="social-btn">Login with Google</button>
-    <button class="social-btn">Login with Facebook</button>
-  </div>
+  <script>
+    /* Simple client-side flow logic (mock). Replace with real backend calls or OAuth SDKs. */
+    (function(){
+      const $ = id => document.getElementById(id);
+      const show = (id) => {
+        document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+        $(id).style.display = '';
+      };
 
-  <!-- PHONE LOGIN -->
-  <div id="phonePage" class="hidden">
-    <h2>Phone Login</h2>
-    <input type="text" placeholder="Enter phone number" />
-    <button onclick="showOTP()">Send OTP</button>
-    <div class="link" onclick="showLogin()">Back</div>
-  </div>
+      // initial
+      $('startBtn').addEventListener('click', () => show('page-choice'));
+      $('gotoChoiceFromIntro').addEventListener('click', () => show('page-choice'));
 
-  <!-- EMAIL LOGIN -->
-  <div id="emailPage" class="hidden">
-    <h2>Email Login</h2>
-    <input type="email" placeholder="Enter email" />
-    <button onclick="showOTP()">Send OTP</button>
-    <div class="link" onclick="showLogin()">Back</div>
-  </div>
+      // choice
+      $('phoneBtn').addEventListener('click', () => show('page-phone'));
+      $('emailBtn').addEventListener('click', () => show('page-email'));
+      $('googleBtn').addEventListener('click', () => socialSign('Google'));
+      $('facebookBtn').addEventListener('click', () => socialSign('Facebook'));
 
-  <!-- OTP PAGE -->
-  <div id="otpPage" class="hidden">
-    <h2>OTP Verification</h2>
-    <input type="text" placeholder="Enter OTP" />
-    <button onclick="showConfirm()">Verify</button>
-  </div>
+      // phone
+      $('backFromPhone').addEventListener('click', () => show('page-choice'));
+      $('sendOtpPhone').addEventListener('click', () => {
+        const country = $('phoneCountry').value;
+        const phone = $('phoneInput').value.trim();
+        if(!phone) { alert('Enter phone number'); return; }
+        // TODO: call backend to send OTP to `${country}${phone}`
+        console.log('Sending OTP to', country + phone);
+        mockStore('phone', country + phone);
+        show('page-otp');
+        focusOtp(0);
+      });
 
-  <!-- CONFIRMATION PAGE -->
-  <div id="confirmPage" class="hidden">
-    <h2>Success!</h2>
-    <p>Your login is confirmed.</p>
-  </div>
+      // email
+      $('backFromEmail').addEventListener('click', () => show('page-choice'));
+      $('sendOtpEmail').addEventListener('click', () => {
+        const email = $('emailInput').value.trim();
+        if(!email || !email.includes('@')) { alert('Enter valid email'); return; }
+        // TODO: call backend to send OTP to email
+        console.log('Sending OTP to', email);
+        mockStore('email', email);
+        show('page-otp');
+        focusOtp(0);
+      });
 
-</div>
+      // OTP behavior
+      const otpInputs = Array.from(document.querySelectorAll('.otp input'));
+      otpInputs.forEach((el, i) => {
+        el.addEventListener('input', (e) => {
+          const v = e.target.value;
+          if(v.length > 0 && i < otpInputs.length - 1) otpInputs[i+1].focus();
+        });
+        el.addEventListener('keydown', (e) => {
+          if(e.key === 'Backspace' && !e.target.value && i > 0) {
+            otpInputs[i-1].focus();
+          }
+        });
+      });
+      function focusOtp(i){ otpInputs[i].focus(); otpInputs[i].select(); }
 
-<script>
-function hideAll(){
-  document.querySelectorAll('.container > div').forEach(d => d.classList.add('hidden'));
-}
-function showLogin(){ hideAll(); document.getElementById('loginPage').classList.remove('hidden'); }
-function showPhone(){ hideAll(); document.getElementById('phonePage').classList.remove('hidden'); }
-function showEmail(){ hideAll(); document.getElementById('emailPage').classList.remove('hidden'); }
-function showOTP(){ hideAll(); document.getElementById('otpPage').classList.remove('hidden'); }
-function showConfirm(){ hideAll(); document.getElementById('confirmPage').classList.remove('hidden'); }
-</script>
+      $('verifyOtp').addEventListener('click', () => {
+        const code = otpInputs.map(i => i.value).join('');
+        if(code.length < 6){ alert('Enter the 6-digit OTP'); return; }
+        // TODO: verify OTP with backend
+        console.log('Verifying OTP', code);
+        // In demo accept any code
+        showConfirm();
+      });
 
+      $('resendOtp').addEventListener('click', () => {
+        // TODO: request resend via backend
+        alert('OTP resent (mock).');
+      });
+
+      $('restart').addEventListener('click', () => location.reload());
+
+      function socialSign(provider){
+        // TODO: integrate provider SDK (Google/Facebook) here
+        // For demo: simulate sign-in and go to confirm
+        console.log('Social sign with', provider);
+        mockStore('social', provider);
+        setTimeout(() => showConfirm(), 600);
+      }
+
+      /* Storage for demo: what method used */
+      const demo = {};
+      function mockStore(kind, value){
+        demo.method = kind;
+        demo.value = value;
+      }
+      function showConfirm(){
+        const methodEl = $('confirm-method');
+        const detailEl = $('confirm-detail');
+        let methodText = 'Signed in with';
+        if(demo.method === 'phone') {
+          methodText = 'Signed in with Phone';
+          detailEl.textContent = demo.value || '';
+        } else if(demo.method === 'email') {
+          methodText = 'Signed in with Email';
+          detailEl.textContent = demo.value || '';
+        } else if(demo.method === 'social') {
+          methodText = 'Signed in with ' + (demo.value || 'Social');
+          detailEl.textContent = '';
+        } else {
+          methodText = 'Signed in';
+          detailEl.textContent = '';
+        }
+        methodEl.textContent = methodText;
+        show('page-confirm');
+      }
+
+      // Accessibility: allow Enter to send OTP from phone/email pages
+      ['phoneInput','emailInput'].forEach(id => {
+        const el = $(id);
+        if(!el) return;
+        el.addEventListener('keydown', (e) => {
+          if(e.key === 'Enter'){
+            if(id === 'phoneInput') $('sendOtpPhone').click();
+            if(id === 'emailInput') $('sendOtpEmail').click();
+          }
+        });
+      });
+
+      // Small: autofocus phone on mobile
+      if(window.innerWidth < 600) {
+        // focus after a short delay
+        setTimeout(()=> $('phoneInput')?.focus(), 600);
+      }
+    })();
+  </script>
 </body>
 </html>
